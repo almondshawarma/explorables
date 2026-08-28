@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  2D explorable template. Copy to web/<topic>.html and edit the 3 spots marked EDIT
+  (controls, math, draw/readout). The shared engine is in shared/core.css + core.js
+  + plot2d.js; do not copy those, just link them. Full example: transform_2d.html.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D Explorable</title> <!-- EDIT -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Playfair+Display:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/core.css">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+<div class="wrap">
+  <div id="plot"></div>
+  <div class="panel">
+    <div class="titlerow">
+      <div>
+        <div class="eyebrow">Linear Algebra: Interactive</div> <!-- EDIT -->
+        <h1>Template</h1>                                       <!-- EDIT -->
+      </div>
+      <button id="theme" class="iconbtn" title="Toggle light/dark">☀&#xFE0E;</button>
+    </div>
+
+    <!-- EDIT: controls -->
+    <div>
+      <span class="grouplabel">Matrix A: columns are i-hat, j-hat</span>
+      <div class="matrix">
+        <input id="a" class="col0" type="number" step="0.5" value="1">
+        <input id="b" class="col1" type="number" step="0.5" value="0">
+        <input id="c" class="col0" type="number" step="0.5" value="0">
+        <input id="d" class="col1" type="number" step="0.5" value="1">
+      </div>
+    </div>
+    <div>
+      <span class="grouplabel">Presets</span>
+      <div class="btns">
+        <button data-preset="1,0,0,1">Identity</button>
+        <button data-preset="0,-1,1,0">Rotate 90</button>
+        <button data-preset="1,1,0,1">Shear</button>
+      </div>
+    </div>
+
+    <!-- keep or delete the morph/extent blocks depending on the topic -->
+    <div>
+      <span class="grouplabel">Animate: identity to A</span>
+      <div class="row">
+        <button id="play" class="primary">Play</button>
+        <input id="s" type="range" min="0" max="1" step="0.01" value="0">
+        <span class="val" id="sval">0.00</span>
+      </div>
+    </div>
+    <div>
+      <span class="grouplabel">Grid extent</span>
+      <div class="row">
+        <input id="range" type="range" min="4" max="16" step="1" value="8">
+        <span class="val" id="rangeval">8</span>
+      </div>
+    </div>
+
+    <div class="readout" id="readout"></div>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--i-col)"></i>i-hat</span>
+      <span><i class="swatch" style="background:var(--j-col)"></i>j-hat</span>
+    </div>
+  </div>
+</div>
+
+<script src="shared/core.js"></script>
+<script src="shared/plot2d.js"></script>
+<script>
+"use strict";
+const state = { A:[[1,0],[0,1]], s:0, R:8 };
+
+// EDIT: math (pure, no Plotly)
+function lerp(A,s){ return [[(1-s)+s*A[0][0], s*A[0][1]], [s*A[1][0], (1-s)+s*A[1][1]]]; }
+function apply(M,x,y){ return [M[0][0]*x+M[0][1]*y, M[1][0]*x+M[1][1]*y]; }
+function det(A){ return A[0][0]*A[1][1]-A[0][1]*A[1][0]; }
+
+// EDIT: draw + readout
+function draw(){
+  const {A,s,R}=state, M=lerp(A,s), out=[];
+  const g=[];
+  for(let k=-R;k<=R;k++){ if(k===0) continue;
+    const p1=apply(M,k,-R), p2=apply(M,k,R); g.push([p1[0],p1[1],p2[0],p2[1]]);
+    const p3=apply(M,-R,k), p4=apply(M,R,k); g.push([p3[0],p3[1],p4[0],p4[1]]);
+  }
+  out.push(lines(g, V('--grid'), 1));
+  const it=apply(M,1,0), jt=apply(M,0,1);
+  out.push(arrow(0,0,it[0],it[1],V('--i-col'),5));
+  out.push(arrow(0,0,jt[0],jt[1],V('--j-col'),5));
+  const ann=[
+    {x:it[0],y:it[1],text:'i',font:{color:V('--i-col'),family:MONO,size:15},showarrow:false,xshift:10,yshift:10},
+    {x:jt[0],y:jt[1],text:'j',font:{color:V('--j-col'),family:MONO,size:15},showarrow:false,xshift:-10,yshift:10},
+  ];
+  return { traces:out, layout:layout2D(R*1.05, ann) };
+}
+function readout(){
+  const A=state.A;
+  document.getElementById('readout').innerHTML =
+    `<span class="k">det A</span> = ${det(A).toFixed(2)}<br>`+
+    `<span class="k">trace</span> = ${(A[0][0]+A[1][1]).toFixed(2)}`;
+}
+
+CONFIG.scrollZoom = true; // wheel zoom
+
+mountExplorable({ state, draw, readout, controls(render){
+  const a=document.getElementById('a'), b=document.getElementById('b'),
+        c=document.getElementById('c'), d=document.getElementById('d');
+  function sync(){ const A=state.A; a.value=A[0][0]; b.value=A[0][1]; c.value=A[1][0]; d.value=A[1][1]; }
+  [a,b,c,d].forEach(el=>el.addEventListener('input',()=>{
+    state.A=[[+a.value||0,+b.value||0],[+c.value||0,+d.value||0]]; render(); }));
+  document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
+    const p=btn.dataset.preset.split(',').map(Number);
+    state.A=[[p[0],p[1]],[p[2],p[3]]]; sync(); render(); }));
+}});
+</script>
+</body>
+</html>

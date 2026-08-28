@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Matrix Transform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Playfair+Display:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/core.css">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+<div class="wrap">
+  <div id="plot"></div>
+  <div class="panel">
+    <div class="titlerow">
+      <div>
+        <div class="eyebrow">Linear Algebra: Interactive: 3D</div>
+        <h1>Matrix as a transformation</h1>
+      </div>
+      <button id="theme" class="iconbtn" title="Toggle light/dark">☀&#xFE0E;</button>
+    </div>
+
+    <div>
+      <span class="grouplabel">Matrix A: columns are i-hat, j-hat, k-hat</span>
+      <div class="matrix cols3">
+        <input id="m00" class="col0" type="number" step="0.5" value="1">
+        <input id="m01" class="col1" type="number" step="0.5" value="0">
+        <input id="m02" class="col2" type="number" step="0.5" value="0">
+        <input id="m10" class="col0" type="number" step="0.5" value="0">
+        <input id="m11" class="col1" type="number" step="0.5" value="1">
+        <input id="m12" class="col2" type="number" step="0.5" value="0">
+        <input id="m20" class="col0" type="number" step="0.5" value="0">
+        <input id="m21" class="col1" type="number" step="0.5" value="0">
+        <input id="m22" class="col2" type="number" step="0.5" value="1">
+      </div>
+      <p class="hint">Drag to orbit. Edit entries or use presets.</p>
+    </div>
+
+    <div>
+      <span class="grouplabel">Presets</span>
+      <div class="btns">
+        <button data-preset="1,0,0,0,1,0,0,0,1">Identity</button>
+        <button data-preset="0,-1,0,1,0,0,0,0,1">Rotate z 90</button>
+        <button data-preset="1,1,0,0,1,0,0,0,1">Shear</button>
+        <button data-preset="1.5,0,0,0,0.7,0,0,0,1.3">Scale</button>
+        <button data-preset="1,0,0,0,1,0,0,0,-1">Reflect z</button>
+        <button id="rand">Randomize</button>
+      </div>
+    </div>
+
+    <div>
+      <span class="grouplabel">Animate: identity to A</span>
+      <div class="row">
+        <button id="play" class="primary">Play</button>
+        <input id="s" type="range" min="0" max="1" step="0.01" value="0">
+        <span class="val" id="sval">0.00</span>
+      </div>
+    </div>
+
+    <div>
+      <span class="grouplabel">Grid extent</span>
+      <div class="row">
+        <input id="range" type="range" min="2" max="7" step="1" value="4">
+        <span class="val" id="rangeval">4</span>
+      </div>
+      <label class="chk"><input type="checkbox" id="showCurve" checked> probe curve (helix)</label>
+    </div>
+
+    <div class="readout" id="readout"></div>
+
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--i-col)"></i>i-hat</span>
+      <span><i class="swatch" style="background:var(--j-col)"></i>j-hat</span>
+      <span><i class="swatch" style="background:var(--k-col)"></i>k-hat</span>
+    </div>
+  </div>
+</div>
+
+<script src="shared/core.js"></script>
+<script src="shared/plot3d.js"></script>
+<script>
+"use strict";
+const state = { A:[[1,0,0],[0,1,0],[0,0,1]], s:0, R:4, curve:true };
+
+// math (pure, 3x3)
+function lerp(A,s){ const o=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++) for(let j=0;j<3;j++) o[i][j]=(i===j?(1-s):0)+s*A[i][j]; return o; }
+function apply(M,v){ return [
+  M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],
+  M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],
+  M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]]; }
+function det(A){ const[a,b,c]=A[0],[d,e,f]=A[1],[g,h,i]=A[2];
+  return a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g); }
+function col(M,j){ return [M[0][j],M[1][j],M[2][j]]; }
+
+function draw(){
+  const {A,s,R}=state, M=lerp(A,s);
+  const out=[ lines3D(gridPlanes(v=>apply(M,v), R), V('--grid'), 2) ];
+  const series=[[col(M,0),V('--i-col')],[col(M,1),V('--j-col')],[col(M,2),V('--k-col')]];
+  for(const [v,c] of series){ out.push(vec3(v,c,7)); out.push(cone3(v,c,0.45)); }
+  if(state.curve){
+    const r=Math.max(1,Math.round(R*0.5)), seg=[]; let prev=null;
+    for(let i=0;i<=220;i++){ const t=i/220*2*Math.PI,
+      p=apply(M,[r*Math.cos(t), r*Math.sin(t), t/Math.PI-1]);
+      if(prev) seg.push([prev[0],prev[1],prev[2],p[0],p[1],p[2]]); prev=p; }
+    out.push(lines3D(seg, V('--probe'), 4));
+  }
+  return { traces:out, layout:layout3D(R*1.1) };
+}
+
+function readout(){
+  const A=state.A, D=det(A), T=A[0][0]+A[1][1]+A[2][2];
+  document.getElementById('readout').innerHTML =
+    `<span class="k">det A</span> = ${D.toFixed(2)}  <span class="k">(volume scale; sign is handedness)</span><br>`+
+    `<span class="k">trace</span> = ${T.toFixed(2)}`+
+    (Math.abs(D)<1e-6 ? `<br><span class="k">det ~ 0: space collapses to a plane or line</span>` : ``);
+}
+
+mountExplorable({ state, draw, readout, controls(render){
+  const IDS=['m00','m01','m02','m10','m11','m12','m20','m21','m22'];
+  const el=id=>document.getElementById(id);
+  function sync(){ IDS.forEach((id,n)=>{ el(id).value=state.A[(n/3)|0][n%3]; }); }
+  IDS.forEach((id,n)=>el(id).addEventListener('input',()=>{
+    state.A[(n/3)|0][n%3]=+el(id).value||0; render(); }));
+  document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
+    const v=btn.dataset.preset.split(',').map(Number);
+    state.A=[[v[0],v[1],v[2]],[v[3],v[4],v[5]],[v[6],v[7],v[8]]]; sync(); render(); }));
+  el('rand').addEventListener('click',()=>{
+    const r=()=>Math.round((Math.random()*3-1.5)*2)/2;
+    state.A=[[r(),r(),r()],[r(),r(),r()],[r(),r(),r()]]; sync(); render(); });
+  el('showCurve').addEventListener('change',e=>{ state.curve=e.target.checked; render(); });
+}});
+</script>
+</body>
+</html>
