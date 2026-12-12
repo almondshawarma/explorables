@@ -39,8 +39,7 @@ The links here go to the code itself, and the matrix ones aren't in the preview'
 
 ## Make your own
 
-Each one is a single short file in `play/`: the physics, and what to draw. [LEARN.md](LEARN.md) goes through it, with
-has a table for people who might know Python, but not JavaScript.
+Each one is a single short file in `play/`: the physics, and what to draw. [LEARN.md](LEARN.md) goes through it, with a table for people who might know Python, but not JavaScript.
 
 On Windows, `new.bat` will start one for you, and anywhere else, copy `play/_template.js`, then change `NAME` to the new file's name.
 
