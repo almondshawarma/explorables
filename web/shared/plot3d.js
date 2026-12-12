@@ -38,11 +38,11 @@ function gridPlanes(applyFn, R){
 function layout3D(lim){
   const ax = () => ({ range:[-lim,lim], backgroundcolor:V('--scene-bg'),
     gridcolor:V('--scene-grid'), zerolinecolor:V('--scene-line'), color:V('--muted'),
-    showspikes:false, showbackground:false, tickfont:{ family:MONO, size:9 } });
+    showspikes:false, showbackground:false, tickfont:{ family:MONO, size:13 } });
   return {
     paper_bgcolor:V('--bg'), showlegend:false, uirevision:'keep', margin:{ l:0, r:0, t:0, b:0 },
     scene:{ xaxis:{ ...ax(), title:'x' }, yaxis:{ ...ax(), title:'y' }, zaxis:{ ...ax(), title:'z' },
       aspectmode:'cube', bgcolor:V('--scene-bg') },
-    font:{ color:V('--fg'), family:MONO, size:11 },
+    font:{ color:V('--fg'), family:MONO, size:14 },
   };
 }

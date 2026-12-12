@@ -17,12 +17,12 @@ function arrow(x0, y0, x1, y1, color, width){
 function layout2D(lim, annotations){
   return {
     paper_bgcolor:V('--bg'), plot_bgcolor:'rgba(0,0,0,0)',
-    font:{ color:V('--fg'), family:MONO, size:11 }, margin:{ l:24, r:12, t:12, b:24 },
+    font:{ color:V('--fg'), family:MONO, size:14 }, margin:{ l:34, r:12, t:12, b:34 },
     showlegend:false, uirevision:'keep',
     xaxis:{ range:[-lim,lim], zeroline:false, showgrid:false, color:V('--muted'),
-      tickfont:{ family:MONO, size:9 }, constrain:'domain' },
+      tickfont:{ family:MONO, size:13 }, constrain:'domain' },
     yaxis:{ range:[-lim,lim], zeroline:false, showgrid:false, color:V('--muted'),
-      tickfont:{ family:MONO, size:9 }, scaleanchor:'x', scaleratio:1 },
+      tickfont:{ family:MONO, size:13 }, scaleanchor:'x', scaleratio:1 },
     annotations: annotations || [], dragmode:false,
   };
 }

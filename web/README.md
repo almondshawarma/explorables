@@ -1,14 +1,18 @@
-# web/ interactive explorables
+# The matrix explorables
 
-Self-contained-ish HTML pages that share one engine. Each page links the shared
-core, so a change to the core (styling, theme sync, wiring) shows up in every page.
+A matrix moves every point of the plane at once. These two pages let you type in a matrix (or drag the arrows, in the 2D one) and watch
+the whole grid follow. They're remakes of the graphs in [`desmos predecessors/`](../desmos%20predecessors), drawn with
+[Plotly](https://plotly.com/javascript/).
+
+The idea's the same as in the originals: a slider `s` goes from 0 to 1, and each point goes from where it was to where the
+matrix sends it, `p(s) = (1 − s)·p + s·(A·p)`.
 
 ## Files
 
 ```
 web/
   shared/
-    core.css     all styling + HELIOS tokens (dark + light). UI changes go here.
+    core.css     how it all looks, dark and light. Its colors come from ../kit/tokens.css.
     core.js      token reads, theme sync, control wiring, mountExplorable().
     plot2d.js    2D helpers: lines(), arrow(), layout2D(), enableHandleDrag().
     plot3d.js    3D helpers: lines3D(), vec3(), cone3(), gridPlanes(), layout3D().
@@ -35,25 +39,31 @@ including the look and the theme behavior, comes from the shared core.
 The contract: a page defines `state`, `draw()`, optional `readout()`, and its own
 controls, then calls `mountExplorable({ state, draw, readout, controls })`.
 
-## Deploy and embed
+## Put one on a page
 
-These pages are a small folder, not one file: a page plus `shared/`. Copy `web/`
-(or the pages you want plus `shared/`) into the Quartz garden at
-`quartz/quartz/static/viz/`, which serves at `/static/viz/`. Then embed like the
-Desmos iframes already in the vault:
+The main site copies this folder in when it builds. To put one anywhere else, host `web/` and `kit/` side by side, since the
+colors come from `kit/`, and use an iframe:
 
 ```html
-<iframe src="https://notes.amansharmanuclear.com/static/viz/transform_2d.html"
-        width="100%" height="640" style="border:0" loading="lazy"></iframe>
+<iframe src="/explorables/web/transform_2d.html" width="100%" height="640" style="border:0" loading="lazy"></iframe>
 ```
 
-Hosting under the garden origin gives automatic light/dark sync (the page reads
-Quartz's `localStorage['theme']` and follows the toggle). Details and the
-cross-origin case are in the vault playbook: `Meta/Reference/Interactive Math
-Explorables`.
+It picks light or dark from the first of these it finds:
 
-## Note on the Python track
+1. `?theme=light` or `?theme=dark` at the end of the address.
+2. `localStorage["theme"]`, if the page around it is on the same site. [Quartz](https://quartz.jzhao.xyz) sets that already, so
+   it follows Quartz's own switch.
+3. A message from the page around it, if that's on a different site: `frame.contentWindow.postMessage({ type: "theme", theme: "dark" }, "*")`.
 
-`../src/linalg_viz/` + `../build.py` still generate static-frame animations into
-`../dist/`. That path is for fixed, non-interactive exports. The interactive pages
-here are the primary deliverable.
+## The older Python versions
+
+`src/linalg_viz/` and `build.py` came first. They make the same pictures for one matrix you choose ahead of time, so you can't
+drag anything, but they're handy for exporting.
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt    # on a Mac or Linux: .venv/bin/python
+.venv/Scripts/python build.py                              # add --inline to make pages that work offline
+```
+
+Run those from the main folder. The pages land in `dist/`. To change the matrices, edit the top of `build.py`.

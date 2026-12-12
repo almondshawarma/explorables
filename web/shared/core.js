@@ -6,7 +6,7 @@
 
 const root = document.documentElement;
 const V = n => getComputedStyle(root).getPropertyValue(n).trim(); // live token read
-const MONO = 'IBM Plex Mono, monospace';
+const MONO = 'B612, Verdana, sans-serif'; // the readout face
 const gd = document.getElementById('plot');
 const CONFIG = { displaylogo:false, responsive:true, displayModeBar:false };
 
@@ -23,7 +23,7 @@ function initialTheme(){
   const p = new URLSearchParams(location.search).get('theme');
   if(p === 'light' || p === 'dark') return p;
   try{ const ls = localStorage.getItem('theme'); if(ls === 'light' || ls === 'dark') return ls; }catch(e){}
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark'; // dark first
 }
 function initThemeSync(onChange){
   _onTheme = onChange;
@@ -32,10 +32,6 @@ function initThemeSync(onChange){
   // cross-origin host can postMessage({type:'theme', theme})
   window.addEventListener('message', e => { const d = e.data;
     if(d && d.type === 'theme' && (d.theme === 'light' || d.theme === 'dark')) applyTheme(d.theme); });
-  // OS fallback, only when host set no explicit theme
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-    try{ if(localStorage.getItem('theme')) return; }catch(_){}
-    applyTheme(e.matches ? 'dark' : 'light'); });
   if(themeBtn) themeBtn.addEventListener('click',
     () => applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'));
   try{ if(parent && parent !== window) parent.postMessage({ type:'iframe-ready', app:'explorable' }, '*'); }catch(_){}
@@ -73,6 +69,7 @@ function mountExplorable(opts){
   function render(){
     const d = draw();
     Plotly.react(gd, d.traces, d.layout, CONFIG);
+    gd.querySelectorAll('canvas').forEach(c => c.setAttribute('aria-label', document.title));
     if(readout) readout();
   }
   wireMorphPlay(state, render);

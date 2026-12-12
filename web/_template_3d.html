@@ -11,7 +11,7 @@
 <title>3D Explorable</title> <!-- EDIT -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Playfair+Display:wght@500;700&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,200..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/core.css">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
@@ -20,30 +20,29 @@
   <div id="plot"></div>
   <div class="panel">
     <div class="titlerow">
-      <div>
-        <div class="eyebrow">Linear Algebra: Interactive: 3D</div> <!-- EDIT -->
+      <div> <!-- EDIT -->
         <h1>Template</h1>                                           <!-- EDIT -->
       </div>
-      <button id="theme" class="iconbtn" title="Toggle light/dark">☀&#xFE0E;</button>
+      <button id="theme" class="iconbtn" title="Light or dark" aria-label="Light or dark">☀&#xFE0E;</button>
     </div>
 
     <!-- EDIT: controls -->
     <div>
-      <span class="grouplabel">Matrix A: columns are i-hat, j-hat, k-hat</span>
+      <span class="grouplabel">The matrix. Each column says where an arrow lands.</span>
       <div class="matrix cols3">
-        <input id="m00" class="col0" type="number" step="0.5" value="1">
-        <input id="m01" class="col1" type="number" step="0.5" value="0">
-        <input id="m02" class="col2" type="number" step="0.5" value="0">
-        <input id="m10" class="col0" type="number" step="0.5" value="0">
-        <input id="m11" class="col1" type="number" step="0.5" value="1">
-        <input id="m12" class="col2" type="number" step="0.5" value="0">
-        <input id="m20" class="col0" type="number" step="0.5" value="0">
-        <input id="m21" class="col1" type="number" step="0.5" value="0">
-        <input id="m22" class="col2" type="number" step="0.5" value="1">
+        <input aria-label="matrix entry m00" id="m00" class="col0" type="number" step="0.5" value="1">
+        <input aria-label="matrix entry m01" id="m01" class="col1" type="number" step="0.5" value="0">
+        <input aria-label="matrix entry m02" id="m02" class="col2" type="number" step="0.5" value="0">
+        <input aria-label="matrix entry m10" id="m10" class="col0" type="number" step="0.5" value="0">
+        <input aria-label="matrix entry m11" id="m11" class="col1" type="number" step="0.5" value="1">
+        <input aria-label="matrix entry m12" id="m12" class="col2" type="number" step="0.5" value="0">
+        <input aria-label="matrix entry m20" id="m20" class="col0" type="number" step="0.5" value="0">
+        <input aria-label="matrix entry m21" id="m21" class="col1" type="number" step="0.5" value="0">
+        <input aria-label="matrix entry m22" id="m22" class="col2" type="number" step="0.5" value="1">
       </div>
     </div>
     <div>
-      <span class="grouplabel">Presets</span>
+      <span class="grouplabel">Try one of these</span>
       <div class="btns">
         <button data-preset="1,0,0,0,1,0,0,0,1">Identity</button>
         <button data-preset="0,-1,0,1,0,0,0,0,1">Rotate z 90</button>
@@ -52,17 +51,17 @@
     </div>
 
     <div>
-      <span class="grouplabel">Animate: identity to A</span>
+      <span class="grouplabel">From doing nothing, to the matrix</span>
       <div class="row">
         <button id="play" class="primary">Play</button>
-        <input id="s" type="range" min="0" max="1" step="0.01" value="0">
+        <input aria-label="how far along" id="s" type="range" min="0" max="1" step="0.01" value="0">
         <span class="val" id="sval">0.00</span>
       </div>
     </div>
     <div>
-      <span class="grouplabel">Grid extent</span>
+      <span class="grouplabel">How much grid to show</span>
       <div class="row">
-        <input id="range" type="range" min="2" max="7" step="1" value="4">
+        <input aria-label="grid size" id="range" type="range" min="2" max="7" step="1" value="4">
         <span class="val" id="rangeval">4</span>
       </div>
     </div>
